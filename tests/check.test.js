@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {visibleItems,counts,validateTitle,makeItem,removeItem} from '../src/taskLogic.js'
 const read=n=>JSON.parse(readFileSync(new URL('../src/data/'+n+'.json',import.meta.url)))
-const items=read('items'),filters=read('filters'),states=read('ui_states')
+const items=read('items-pr12'),filters=read('filters'),states=read('ui_states')
 test('12 records',()=>assert.equal(items.length,12))
 test('4 filters',()=>assert.deepEqual(filters.map(f=>f.id),['all','new','doing','done']))
 test('counts',()=>assert.deepEqual(counts(items),{all:12,new:4,doing:4,done:4}))

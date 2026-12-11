@@ -1,28 +1,33 @@
-# Практическая работа №12 — Vue 3. Options API
-Менеджер задач: фильтрация, поиск, создание, удаление и изменение статуса. Данные преподавателя сохранены без изменений в `src/data`.
+# Практическая работа №13 — Vue 3. Composition API
+Продолжение ПР №12. Ветка `composition-api` создаётся от готовой ветки `main` репозитория TP-pr12-student. Исходная версия Options API остаётся в main.
 
 ## Запуск
-Node.js 18+ (рекомендуется 22), npm. Официальная команда создания аналогичного каркаса: `npm create vite@latest TP-pr12-student -- --template vue` (в данном архиве каркас подготовлен вручную, поскольку реестр npm недоступен в среде подготовки).
-
+Node.js 18+ (рекомендуется 22), npm.
 ```bash
 npm install
 npm run dev
 npm test
 npm run build
-npm run preview
 ```
-Откройте адрес из Terminal (обычно http://localhost:5173).
+Открыть адрес Vite (обычно http://localhost:5173).
 
-## Архитектура
-- `App.vue`: владелец состояния; `data()` хранит задачи, фильтр, поиск, loading, error; `mounted()` загружает локальный JSON; `computed` вычисляет список и счётчики; `methods` изменяют состояние.
-- `FilterPanel`: props filters/filter/query, emits filter/query.
-- `ItemList`: принимает массив через props, передаёт события remove/status наверх.
-- `ItemCard`: props item/statuses, emits remove/status, ключ id в ItemList.
-- `taskLogic.js`: фильтрация, подсчёт, валидация и операции с задачами.
-- `src/data`: items.json, filters.json и ui_states.json действительно импортируются приложением.
-- `tests`: десять проверок логики и данных через встроенный node:test.
+## Карта миграции (migration_map.csv)
+| Options API (ПР12) | Composition API (ПР13) | Реализация |
+|---|---|---|
+| data | ref / reactive | useItems: items, filter, loading; App: title |
+| computed | computed | useItems: visible, stats |
+| methods | functions | useItems: addItem, remove, changeStatus |
+| mounted | onMounted | App: загрузка records |
+| props | defineProps | FilterPanel, ItemList, ItemCard |
+| emits | defineEmits | те же три дочерних компонента |
 
-Состояния loading/error/empty/success воспроизводятся через селектор «Проверка состояния». Это учебная имитация, а не сетевой запрос. «Успех» возвращает исходные данные. Изменения хранятся в памяти до перезагрузки. HTML выводится интерполяцией Vue, без v-html. PHP не используется.
+`useItems` объединяет состояние, загрузку, фильтрацию и операции без зависимости от HTML. App управляет формой и выбором источника; дочерние компоненты получают props и передают события. В JS ref читается через .value, в шаблоне Vue разворачивает его автоматически. Composable позволяет повторно использовать связанную логику, а не помещать всё в один setup.
+
+## Данные
+`src/data/items.json`, `edge_cases.json`, `migration_map.csv` — оригиналы ПР13. Новый набор содержит 10 элементов с active вместо status/priority: true → doing, false → new, приоритет по умолчанию 2. Это явное решение адаптации схемы, не исходные поля. Отсутствующий статус → new. `items-pr12.json` — оригинал ПР12 для сравнения; фильтры и UI-состояния сохранены. Выбор источника позволяет сравнить 12 старых задач и 10 новых, а также оба edge case. Смена источника или режима успеха сбрасывает изменения; данные в памяти.
 
 ## Проверка
-См. `docs/checklist.md`. Проверки логики не заменяют проверки в браузере. После npm install выполните production build и проверьте Console. Vue Devtools при наличии: App → data, ItemList → props. Не добавляйте node_modules и dist в Git; package-lock.json после npm install добавьте.
+`npm test` — 17 проверок чистой логики и данных (10 прежних + 7 новых). См. docs/checklist.md. Проверить Console, браузер и production build локально. Не загружать node_modules, dist. Сохранить package-lock.json после npm install.
+
+## Git
+Ветка composition-api от main. Отдельные коммиты: dataset, адаптер и тесты, composable, компоненты и App, документация. Не объединять с main до проверки преподавателем.

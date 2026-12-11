@@ -10,3 +10,14 @@ export function makeItem(id, title, priority) {
   return { id, title: title.trim(), status: 'new', priority }
 }
 export function removeItem(items,id) { return items.filter(i=>i.id!==id) }
+
+// Адаптер нового dataset: active -> статус, отсутствующие поля -> безопасные значения.
+export function normalizeItems(records) {
+  if (!Array.isArray(records)) throw new Error('Некорректный список задач')
+  const ids = new Set()
+  return records.map(item => {
+    if (!item || !Number.isSafeInteger(item.id) || item.id < 1 || ids.has(item.id) || validateTitle(item.title)) throw new Error('Некорректная запись')
+    ids.add(item.id)
+    return {id:item.id,title:item.title.trim(),status:['new','doing','done'].includes(item.status)?item.status:(item.active===true?'doing':'new'),priority:[1,2,3].includes(item.priority)?item.priority:2}
+  })
+}
