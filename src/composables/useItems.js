@@ -10,7 +10,7 @@ export function useItems(initialItems, filters, states) {
   const visibleCount = computed(() => visible.value.length)
   function loadItems(records = initialItems) {
     loading.value = true
-    try { items.value = normalizeItems(records); nextId = Math.max(0,...items.value.map(i=>i.id))+1; error.value = '' }
+    try { items.value = normalizeItems(records); nextId = items.value.reduce((max,i)=>Math.max(max,i.id),0)+1; error.value = '' }
     catch (e) { items.value = []; error.value = e.message }
     finally { loading.value = false }
   }

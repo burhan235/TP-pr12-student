@@ -1,0 +1,7 @@
+check;status
+Console without errors;требуется проверка в браузере
+Stable keys;выполнено (проверка исходного кода)
+No prop mutation;выполнено (проверка исходного кода)
+Build passes;требуется локальная проверка
+Error state exists;выполнено (реализация)
+Tests pass;выполнено (23/23)
